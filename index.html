@@ -59,6 +59,8 @@ async function dcpUnlock(pw,get){
   var app=await load('app','A',first);   // a wrong password fails here, at the GCM tag
   var data=await load('data','D',null);
   var dec=new TextDecoder('utf-8');
+  // extra data files (kind 'E') load later, on request, with the same key
+  window.dcpExtra=async function(base){return dec.decode(await load(base,'E',null));};
   return {html:dec.decode(app),data:dec.decode(data)};
 }
 function dcpAssemble(html,data){
