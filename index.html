@@ -45,12 +45,14 @@ async function dcpGunzip(bytes){
 }
 // get(name) -> Promise<Uint8Array>; rejects when the file is missing
 async function dcpUnlock(pw,get){
-  var first=await get('app.enc'),h0=dcpHead(first),key=await dcpKey(pw,h0.salt);
+  var first=await get('app.enc'),h0=dcpHead(first),key=await dcpKey(pw,h0.salt),ks=h0.salt.join();
   async function load(base,kind,f0){
     var parts=[],t=null,i=0;
     for(;;){
       var nm=i===0?base+'.enc':base+'.'+i+'.enc',b=(i===0&&f0)?f0:await get(nm);
       var hh=dcpHead(b);if(t===null)t=hh.total;
+      // a republish while the page is open gives the files a new salt: derive the key again for them
+      if(hh.salt.join()!==ks){key=await dcpKey(pw,hh.salt);ks=hh.salt.join();}
       parts.push(await dcpOpen(key,b,kind,i,t));i++;
       if(i>=t)break;
     }
